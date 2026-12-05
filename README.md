@@ -6,4 +6,6 @@
 ### PCoA, K-means Clustering and K-medoid selection
 ### Protein translation in Python
 ## Software Requirement
+### R packages
+### Python packages
 ## references
