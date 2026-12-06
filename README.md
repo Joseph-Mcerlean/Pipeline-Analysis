@@ -63,7 +63,7 @@ rm -r outlet_01 outlet_02 outlet_03 outlet_04 outlet_05 outlet_06 outlet_07 outl
 ```
 ### PCoA, K-means Clustering and K-medoid selection in R
 
-To download the script for this section, click here:
+To download the script for this section, click here: https://github.com/Joseph-Mcerlean/Pipeline-Analysis/blob/main/PCoA%2Ck-means%2Csilhouette-analysis%20in%20R-final.Rmd
 
 1- Once this has been done, OPEN R-studio, go to file > open file and select the downloaded markdown. From here, load the libraries. If you do not already have the packages downloaded, each package will start installing itself.
 
