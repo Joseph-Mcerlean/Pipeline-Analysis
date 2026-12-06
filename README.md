@@ -280,8 +280,12 @@ muscle
 stringr
 
 ### Visual Studio Code (Python)
+
 Visual Studio Code version 1.147
+
 Python version 3.15.2
+
 Anaconda
+
 Biopython
 ## references
