@@ -207,7 +207,7 @@ pam_result <- pam(JC69_dist, k = 4, diss = TRUE, metric = "euclidean")
 pam_result
 ```
 ### Protein translation in Python
-To download the script for this section, click here:
+To download the script for this section, click here: https://github.com/Joseph-Mcerlean/Pipeline-Analysis/blob/main/Protein%20translation%20in%20python.txt
 
 1-Manually find the original .FASTA files for each representative sequence and copy the path into the first line of code, which stores the file into an object, ready for translation
 
