@@ -1,0 +1,162 @@
+
+# Loading in the libraries
+```{r}
+library(ape)
+library(Biostrings)
+library(cluster)
+library(dplyr)
+library(ggplot2)
+library(muscle)
+library(stringr)
+
+```
+
+#Loading in the data and sequence alignment 
+# Storing the DNA sequences in the .Fasta file as a stringset for alignment
+```{r}
+complete_fasta.1 <- readDNAStringSet("~/Example 1-R workshop/combined_together.fasta")
+```
+
+# Performing sequence alignment for downstream PCoA with the muscle package
+```{r}
+sequence_alignment <- muscle(complete_fasta.1)
+```
+
+# Converting the sequence alignment to the DNAbin format in ape
+```{r}
+sequence_bin <- as.DNAbin(as.matrix(sequence_alignment))
+```
+
+#PCoA Analysis
+# Calculating the pairwise distances between sequences
+```{r}
+JC69_dist <- ape::dist.dna(sequence_bin, model = "JC69")
+```
+
+# Performing PCoA by calculating eigenvalues from the pairwise distances, and fitting the results into a dataframe
+```{r}
+pcoa_data <- cmdscale(JC69_dist, k = 10,
+  eig = TRUE)
+pcoa_coordinates <- as.data.frame(pcoa_data$points)
+```
+
+# Plotting the first two PCoA axes, colouring the points by the outlet each sequence was derived from
+
+```{r}
+p1 <- ggplot(pcoa_coordinates, aes(x = PCoA1, y = PCoA2, colour = outlet)) +
+  geom_point(size = 3, alpha = 0.3) +
+  labs(x = paste0("PcoA1 (", round(variance[1], 1), "%"), y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "PCoA: Axes 1 and 2") + theme_classic() 
+p1
+```
+
+#Plotting the third and fourth PCOA axis, again colouring each point by outlet
+```{r}
+p2 <- ggplot(pcoa_coordinates, aes(x = PCoA3, y = PCoA4, colour = outlet)) +
+  geom_point(size = 3, alpha = 0.8) +
+  labs(
+    x = paste0("PCoA3 (", round(variance[3], 1), "%)"),
+    y = paste0("PCoA4 (", round(variance[4], 1), "%)"),
+    title = "PCoA: Axes 3 and 4"
+  ) +
+  theme_classic()
+p2
+```
+
+#K-means clustering 
+```{r}
+#Extract the PCoA axes 
+pcoa_extract <- pcoa_coordinates[, paste0("PCoA", 1:10)]
+```
+
+
+
+
+#Silhouette analysis
+```{r}
+#Finding the euclidean distances from the PCoA values
+pcoa_Eucdis <- dist(pcoa_extract)
+# Creating data-sets that have 2-10 clusters to examine how well each clustering solution account for the data
+k_values <- 2:10
+mean_sillhouette <- numeric(length(k_values))
+
+for (i in seq_along(k_values)) {
+
+  km_test <- kmeans(
+    pcoa_extract,
+    centers = k_values[i],
+    nstart = 25
+  )
+
+  sil <- silhouette(km_test$cluster, pcoa_Eucdis)
+
+  mean_sillhouette[i] <- mean(sil[, "sil_width"])
+}
+#plotting the results 
+plot(
+  k_values,
+  mean_sillhouette,
+  type = "b",
+  pch = 19,
+  xlab = "Number of clusters (k)",
+  ylab = "Mean silhouette width",
+  main = "Choosing the Number of Clusters"
+)
+```
+
+```{r}
+#Finding the optimal number of clusters, based on the silhouette analysis
+optimal_k <- k_values[which.max(mean_sillhouette)]
+```
+
+```{r}
+#performing K-means clustering again, this time with the optimal number of clusters selected
+set.seed(123)
+
+km_optimal <- kmeans(pcoa_Eucdis, centers = optimal_k,
+  nstart = 25)
+```
+
+```{r}
+# Assigning the new clusters to each sequence
+pcoa_extract$Clusters <- factor(km_optimal$cluster)
+```
+
+```{r}
+# plotting the PCoA values based on the new cluster assignments
+ggplot(pcoa_extract, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
+  geom_point(size = 3, alpha = 0.9) +
+  labs(
+    x = paste0("PCoA1 (", round(variance[1], 1), "%)"),
+    y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "K-means Clustering of Unknown Bacterial Sequences",
+    colour = "Cluster"
+  ) +
+  theme_classic()
+```
+
+```{r}
+#Based on overlap between two clusters, four clusters were assigned instead of 5
+pcoa_refined <- pcoa_extract
+km_optimal.1 <- kmeans(pcoa_Eucdis, centers = 4,
+  nstart = 25)
+pcoa_refined$Clusters <- factor(km_optimal.1$cluster)
+
+ggplot(pcoa_refined, aes(x = PCoA1, y = PCoA2, colour = Clusters)) +
+  geom_point(size = 3, alpha = 0.9) +
+  labs(
+    x = paste0("PCoA1 (", round(variance[1], 1), "%)"),
+    y = paste0("PCoA2 (", round(variance[2], 1), "%)"),
+    title = "K-means Clustering of Unknown Bacterial Sequences",
+    colour = "Cluster"
+  ) +
+  theme_classic()
+```
+
+```{r}
+#Selecting representatitve sequences by finding the cluster medoid
+pam_result <- pam(JC69_dist, k = 4, diss = TRUE, metric = "euclidean")
+
+pam_result
+```
+

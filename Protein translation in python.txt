@@ -1,0 +1,57 @@
+
+
+from Bio import SeqIO
+from Bio.Seq import Seq
+from Bio.SeqRecord import SeqRecord
+
+
+
+#  Loading a representative file for translation
+representative_files = [
+    "C:\\Users\\josep\\OneDrive\\Documents\\combined_sequences\\outlet_05_seq074.fasta"
+]
+# Identify the DNA sequence in the FASTA file and store it in "sequences"
+sequences = []
+
+for file in representative_files:
+    sequences.extend(list(SeqIO.parse(file, "fasta")))
+
+print("Total sequences:", len(sequences))
+# %%
+# creating an empty variable to store each translated sequence
+aa_sequences = []
+
+# For the DNA sequence stored in "sequences", translate each ORF into protein sequences 
+
+for record in sequences:
+    dna_seq = record.seq
+#Creat an empty object to store the best, or the longest, open reading frame (ORF)
+best_orf = ""
+best_frame = None
+# For each ORF in the DNA sequence, translate them into a protein sequence.
+for frame in range(3):
+    protein = dna_seq[frame:].translate(to_stop=False)
+print("total sequences", len(protein))
+fragments = str(protein).split("*")
+longest_in_frame = max(fragments, key=len)
+# Record the contents of the header in the FASTA file being processed
+start = record.description.find("[organism=") + len("[organism=")
+end = record.description.find("]", start)
+latin_name = record.description[start:end].replace(" ", "_")
+
+# For each translated ORF, select the longest one and store it in "best_orf" along with its corresponding frame in "best_frame"
+if len(longest_in_frame) > len(best_orf):
+    best_orf = longest_in_frame
+    best_frame = frame
+best_protein = Seq(best_orf)
+aa_record = SeqRecord(
+    best_protein,
+    id=record.id, name=latin_name, description=record.description, annotations={
+        "type": "longest ORF",
+        "frame": best_frame}
+)
+# add the best ORF to aa_sequences and transcribe it to a FASTA file with the original header contents, entitled "translated.fas"
+aa_sequences.append(aa_record)
+SeqIO.write(aa_sequences, "translated.fas", "fasta")
+print("Translated sequences", len(aa_sequences))
+print(best_orf)
