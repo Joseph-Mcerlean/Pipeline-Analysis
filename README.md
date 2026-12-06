@@ -11,8 +11,11 @@ Before the scripts can be run, the following software is required:
 ### R packages
 R-Studio version 10.1
 ape
+
 Biostrings
+
 cluster
+
 dplyr
 ggplot2
 muscle
