@@ -5,7 +5,7 @@ The purpose of this pipeline is to perform bioinformatic analysis on a compresse
 ## Methodology
 ### data pre-processing in Bash
 Click here to download the example compressed .zip file. This will contain 100 Fasta files, each of which contains an unknown protein coding DNA sequence :
-To download the script for each section, click here:
+To download the script for each section, click here: https://github.com/Joseph-Mcerlean/Pipeline-Analysis/blob/main/Data%20preparation%20in%20Bash%20step.md
 
 1-In bash, unzip the file to unpackage its contents, in the form of a directory entitled "sequences_by_outlet". This directory will have eight subdirectories entitled "outlet_0[1-8]", each of which contains our sequences. The original .zip file will still be present, and can be safely removed so that we can work tidily
 ```
