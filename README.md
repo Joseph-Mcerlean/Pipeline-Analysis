@@ -4,7 +4,8 @@ The purpose of this pipeline is to perform bioinformatic analysis on a compresse
 
 ## Methodology
 ### data pre-processing in Bash
-Click here to download the example compressed .zip file. This will contain 100 Fasta files, each of which contains an unknown protein coding DNA sequence :
+Click here to download the example compressed .zip file. This will contain 100 Fasta files, each of which contains an unknown protein coding DNA sequence : https://github.com/Joseph-Mcerlean/Pipeline-Analysis/blob/main/sequences_by_outlet_01.zip
+
 To download the script for each section, click here: https://github.com/Joseph-Mcerlean/Pipeline-Analysis/blob/main/Data%20preparation%20in%20Bash%20step.md
 
 1-In bash, unzip the file to unpackage its contents, in the form of a directory entitled "sequences_by_outlet". This directory will have eight subdirectories entitled "outlet_0[1-8]", each of which contains our sequences. The original .zip file will still be present, and can be safely removed so that we can work tidily
@@ -16,14 +17,14 @@ unzip sequences_by_outlet.zip
 rm sequences_by_outlet.zip
 
 ```
-2-To keep track of which outlet each sequence has come from later in the analysis pipeline, move into the directory and add the name of the outlet to each sequence. This code was adapted from:
+2-To keep track of which outlet each sequence has come from later in the analysis pipeline, move into the directory and add the name of the outlet to each sequence. This code was adapted from: https://stackoverflow.com/questions/54546502/add-name-of-each-directory-to-files-inside-the-corresponding-directory-in-linux
 ```
 # Move into the directory and append the name of the outlet to every file
 cd sequences_by_outlet
 for p in */*; do [ -f "$p" ] && mv -i "$p" "${p%/*}/${p/\//.}"; done
 
 ```
-3- To keep all the files in a single place, create a new directory in sequences_by_outlet, and move the files into it. This code was adapted from:
+3- To keep all the files in a single place, create a new directory in sequences_by_outlet, and move the files into it. This code was adapted from: https://stackoverflow.com/questions/19880246/move-only-files-recursively-from-multiple-directories-into-one-directory-with-mv
 ```
 # Move the files from each outlet subdirectory into a single working directory, entitled "combined_sequences")
 
@@ -32,7 +33,7 @@ cd ..
 find sequences_by_outlet -type f -exec mv -nv -t 'sequences_by_outlet/combined_outlets.dir' -- {} +
 
 ```
-4- Now add the name of the outlet to the FASTA header for each FASTA file in the new directory. Again, this helps us to keep track of where each sequence comes from in later analysis. Code adapted from: 
+4- Now add the name of the outlet to the FASTA header for each FASTA file in the new directory. Again, this helps us to keep track of where each sequence comes from in later analysis. Code adapted from: https://stackoverflow.com/questions/71588737/how-to-rename-fasta-header-based-on-filename-in-multiple-files
 ```
 # Move into the new sub-directory and add the name of the outlet to the fasta header of each file
 
@@ -288,4 +289,55 @@ Python version 3.15.2
 Anaconda
 
 Biopython
+
 ## references
+
+
+### ape
+
+Paradis E, Schliep K (2019). “ape 5.0: an environment
+  for modern phylogenetics and evolutionary analyses in
+  R.” _Bioinformatics_, *35*, 526-528.
+  doi:10.1093/bioinformatics/bty633
+  <https://doi.org/10.1093/bioinformatics/bty633>.
+
+### Biostrings
+Pagès H, Aboyoun P, Gentleman R, DebRoy S (2026).
+  _Biostrings: Efficient manipulation of biological
+  strings_. R package version 2.80.2,
+  <https://bioconductor.org/packages/Biostrings>.
+
+### cluster
+Maechler, M., Rousseeuw, P., Struyf, A., Hubert, M.,
+  Hornik, K.(2026).  cluster: Cluster Analysis Basics
+  and Extensions. R package version 2.1.8.2.
+  
+### dplyr
+Wickham H, François R, Henry L, Müller K, Vaughan D
+  (2026). _dplyr: A Grammar of Data Manipulation_.
+  doi:10.32614/CRAN.package.dplyr
+  <https://doi.org/10.32614/CRAN.package.dplyr>. R
+  package version 1.2.1,
+  <https://CRAN.R-project.org/package=dplyr>.
+
+### ggplot2
+H. Wickham. ggplot2: Elegant Graphics for Data
+  Analysis. Springer-Verlag New York, 2016.
+
+### muscle
+
+Edgar, R.C. (2004) MUSCLE: multiple sequence
+  alignment with high accuracy and high throughput.
+  Nucleic Acids Res 32:1792-1797.
+
+### stringr
+Wickham H (2025). _stringr: Simple, Consistent
+  Wrappers for Common String Operations_.
+  doi:10.32614/CRAN.package.stringr
+  <https://doi.org/10.32614/CRAN.package.stringr>. R
+  package version 1.6.0,
+  <https://CRAN.R-project.org/package=stringr>.
+
+### Biopython
+
+Chapman B, Chang J: Biopython: Python tools for computational biology. ACM SIGBIO Newslett. 2000, 20: 15-19. 10.1145/360262.360268.
